@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carhartt Offline Wallpapers</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#d68b24;
+ color:#17120c;
+ padding:22px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0}
+.search{
+ width:90%;padding:13px;
+ margin:18px 5%;
+ border:0;border-radius:12px;
+ font-size:16px;
+}
+.categories{
+ display:flex;gap:9px;
+ overflow-x:auto;padding:5px 12px 15px;
+}
+.categories button{
+ border:0;border-radius:20px;
+ padding:10px 17px;
+ background:#333;color:white;
+ white-space:nowrap;
+}
+.categories button.active{background:#d68b24;color:#111}
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;padding:12px;
+}
+.wall{
+ background:#252525;
+ border-radius:13px;
+ overflow:hidden;
+}
+.wall img{
+ width:100%;height:230px;
+ object-fit:cover;display:block;
+}
+.wall button{
+ width:100%;padding:12px;
+ border:0;background:#d68b24;
+ color:#111;font-weight:bold;
+}
+footer{
+ text-align:center;padding:25px;color:#aaa;
+}
+#viewer{
+ display:none;position:fixed;inset:0;
+ background:#000e;z-index:5;
+ align-items:center;justify-content:center;
+ flex-direction:column;padding:15px;
+}
+#viewer img{
+ max-width:100%;max-height:75vh;
+ object-fit:contain;border-radius:12px;
+}
+#viewer button{
+ margin:12px;padding:12px 25px;
+ border:0;border-radius:20px;
+ background:#d68b24;font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🟠 CARHARTT WALLPAPERS</h1>
+<p>Offline HD Wallpaper Collection</p>
+</header>
+
+<input class="search" id="search"
+placeholder="🔍 Search wallpapers..."
+oninput="render()">
+
+<div class="categories">
+<button class="active" onclick="setCategory('All',this)">All</button>
+<button onclick="setCategory('Cars',this)">Cars</button>
+<button onclick="setCategory('Nature',this)">Nature</button>
+<button onclick="setCategory('Dark',this)">Dark</button>
+<button onclick="setCategory('Style',this)">Style</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div id="viewer">
+<img id="preview">
+<button onclick="downloadCurrent()">⬇ Download Wallpaper</button>
+<button onclick="closeViewer()">CLOSE ✕</button>
+</div>
+
+<footer>
+<p>CARHARTT WALLPAPER APP</p>
+<p>Offline • HD • Free Collection</p>
+</footer>
+
+<script>
+// Add your own wallpaper images in the images folder.
+const wallpapers=[
+ {name:"Carhartt Style",cat:"Style",src:"images/wallpaper1.jpg"},
+ {name:"Black Car",cat:"Cars",src:"images/wallpaper2.jpg"},
+ {name:"Nature View",cat:"Nature",src:"images/wallpaper3.jpg"},
+ {name:"Dark Wallpaper",cat:"Dark",src:"images/wallpaper4.jpg"},
+ {name:"Car Wallpaper",cat:"Cars",src:"images/wallpaper5.jpg"},
+ {name:"Street Style",cat:"Style",src:"images/wallpaper6.jpg"},
+ {name:"Forest View",cat:"Nature",src:"images/wallpaper7.jpg"},
+ {name:"Black Art",cat:"Dark",src:"images/wallpaper8.jpg"}
+];
+
+let category="All";
+let current="";
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const gallery=document.getElementById("gallery");
+ gallery.innerHTML="";
+ wallpapers.filter(w=>
+ (category==="All"||w.cat===category)&&
+ w.name.toLowerCase().includes(query)
+ ).forEach(w=>{
+ const card=document.createElement("div");
+ card.className="wall";
+ const img=document.createElement("img");
+ img.src=w.src;
+ img.alt=w.name;
+ img.loading="lazy";
+ const btn=document.createElement("button");
+ btn.textContent="VIEW WALLPAPER";
+ btn.onclick=()=>openViewer(w.src);
+ card.append(img,btn);
+ gallery.appendChild(card);
+ });
+}
+
+function setCategory(cat,btn){
+ category=cat;
+ document.querySelectorAll(".categories button")
+ .forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function openViewer(src){
+ current=src;
+ document.getElementById("preview").src=src;
+ document.getElementById("viewer").style.display="flex";
+}
+function closeViewer(){
+ document.getElementById("viewer").style.display="none";
+}
+function downloadCurrent(){
+ const a=document.createElement("a");
+ a.href=current;
+ a.download=current.split("/").pop();
+ a.click();
+}
+render();
+</script>
+</body>
+</html>
